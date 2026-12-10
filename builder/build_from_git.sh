@@ -238,7 +238,7 @@ PYPROF
                     # holds two majors, pins interact (serde requires an exact
                     # serde_derive), and `name@version` does not exist before
                     # cargo ~1.61 -- which silently discarded every pin at 1.39.
-                    for pass in 1 2; do
+                    for _ in 1 2; do
                         for pin in $sweep; do
                             # `name@have@want` -- one pin per locked occurrence.
                             # See build_crates.sh for why `have` is no longer
