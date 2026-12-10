@@ -311,7 +311,7 @@ PYPROF
                     #    moves too, and a package can vanish from the lock entirely as
                     #    an earlier pin re-resolves it. A second pass converges what
                     #    the first could not, and both tolerate failures.
-                    for pass in 1 2; do
+                    for _ in 1 2; do
                         for pin in $sweep; do
                             # `name@have@want`: msrv_pin emits ONE PIN PER LOCKED
                             # OCCURRENCE, so `have` is the exact version to move
