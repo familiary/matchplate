@@ -1,0 +1,39 @@
+# --- environment ---
+.venv/
+__pycache__/
+*.pyc
+.uv/
+uv.lock.local
+
+# --- logs and scratch ---
+logs/
+*.log
+scratch/
+tmp/
+
+# --- build products: toolchains, vendored crates, linked reference binaries ---
+build/
+target/
+vendor/
+toolchains/
+*.rlib
+*.o
+# fixtures/ holds deliberate, committed test binaries (our own builds) --
+# exempt them from the build-product patterns above.
+*.pdb
+!fixtures/**/*.pdb
+
+# --- analysis intermediates ---
+*.jsonl
+*.smda
+*.mcrit
+*.7z
+.mcrit_corpus.lock
+
+# --- run_sample.sh results and local samples ---
+out/
+samples/
+
+# --- per-host MCRIT deployment (deploy/mcrit.sh gen; deploy/mcrit.local.env) ---
+deploy/docker-compose.mcrit.yml
+deploy/mcrit.local.env

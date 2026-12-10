@@ -1,0 +1,12 @@
+# Features for crates that do not build at all without one (the builder's retry for
+# BUILD-FAIL crates only; run_sample.sh step 4). A crate that builds without features is
+# never touched here: changing what a working crate builds is a default change and needs
+# a measurement first (tokio's `full` is that case, see data/crate_features_default.tsv).
+#
+# crate<TAB>features<TAB>only-if-the-sample-also-carries (optional)
+# winit backend: also needs `muda` (native menus, cfg(muda) on Windows/macOS) or its lib does not
+# compile. Even then its tests need the unpublished `slint` dev-dependency, so it links no binary of
+# its own (win.cloudhaze, 2026-10-15); its code still arrives through `slint`'s binaries.
+i-slint-backend-winit	renderer-software,muda	i-slint-renderer-software
+i-slint-backend-winit	renderer-skia	i-slint-renderer-skia
+i-slint-backend-winit	renderer-femtovg	i-slint-renderer-femtovg

@@ -1,0 +1,46 @@
+# matchplate against the project's own MCRIT deployment.
+#
+#   docker compose -f docker/compose.yml run --rm matchplate \
+#       ./run_sample.sh /samples/<sample> <family>
+#
+# MCRIT is NOT defined here. It runs as its own compose project,
+# `matchplate-mcrit`, started by deploy/mcrit.sh (from danielplohmann/docker-mcrit),
+# with fixed container names. Including that file here would make a second
+# project that collides with the running containers, so this one joins MCRIT's
+# network as an external network instead, and MCRIT's lifecycle stays where it
+# is documented. Bring MCRIT up first:   deploy/mcrit.sh up
+#
+# Paths come from the environment, with safe defaults:
+#   SAMPLES_DIR   mounted read-only at /samples     (default ../samples = the repo's samples/)
+#   OUT_DIR       run_sample.sh's JSON reports      (default ../out = the repo's out/)
+# OUT_DIR must be writable by uid 1000; the entrypoint refuses otherwise.
+name: matchplate
+
+services:
+  matchplate:
+    image: matchplate:latest
+    environment:
+      MCRIT_SERVER: http://mcrit-server:8000
+    volumes:
+      - rustup:/opt/rustup
+      - build:/opt/matchplate/build
+      - cargo-registry:/opt/cargo/registry
+      - cargo-git:/opt/cargo/git
+      - ${SAMPLES_DIR:-../samples}:/samples:ro
+      - ${OUT_DIR:-../out}:/opt/matchplate/out
+    networks: [mcrit]
+
+volumes:
+  rustup:
+    name: matchplate-rustup
+  build:
+    name: matchplate-build
+  cargo-registry:
+    name: matchplate-cargo-registry
+  cargo-git:
+    name: matchplate-cargo-git
+
+networks:
+  mcrit:
+    external: true
+    name: matchplate-mcrit_default

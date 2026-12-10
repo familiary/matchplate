@@ -1,0 +1,102 @@
+# matchplate WITH its own MCRIT -- for a machine that has no MCRIT yet.
+#
+#   git clone https://github.com/danielplohmann/docker-mcrit ../docker-mcrit   # once
+#   docker/build.sh                                                        # once
+#   SAMPLES_DIR=/path/to/samples OUT_DIR=$PWD/out \
+#     docker compose -f docker/compose.standalone.yml run --rm matchplate \
+#     ./run_sample.sh /samples/<sample> <family>
+#
+# MongoDB, mcrit-server and mcrit-worker start automatically and stay up; the
+# matchplate container waits until MCRIT answers. MCRIT is built from
+# danielplohmann/docker-mcrit, exactly as the development deployment is, at the
+# versions in that checkout's .env -- server 1.5.3 is what matchplate is
+# verified against. First start builds the MCRIT images (a few minutes).
+#
+# Everything lives in this project's OWN volumes (matchplate-standalone-*):
+# toolchains, reference sets and MCRIT's database. It cannot touch another
+# MCRIT on the same machine, and
+#     docker compose -f docker/compose.standalone.yml down -v
+# wipes all of it. Use `down` without -v to stop and keep everything.
+#
+# Nothing is exposed on the host by default. For the MCRIT web UI:
+#     docker compose -f docker/compose.standalone.yml --profile web up -d
+# and open http://127.0.0.1:${MCRITWEB_PORT:-5000}
+#
+# Settings (environment, all optional):
+#   MCRIT_DIR     docker-mcrit checkout      (default ../../docker-mcrit, i.e.
+#                                             next to the matchplate checkout)
+#   SAMPLES_DIR   samples, mounted read-only (default ../samples = the repo's samples/)
+#   OUT_DIR       run_sample.sh reports      (default ../out = the repo's out/; writable by uid 1000)
+#   MCRITWEB_PORT host port for the web UI   (default 5000, profile "web")
+name: matchplate-standalone
+
+x-mcrit-build: &mcrit-build
+  context: ${MCRIT_DIR:-../../docker-mcrit}/docker/mcrit/
+  args:
+    MCRIT_TAG: ${MCRIT_TAG:-1.5.3}
+    MCRIT_BRANCH: ${MCRIT_BRANCH:-v1.5.3}
+
+services:
+  mongodb:
+    image: mongo:${MONGO_TAG:-5.0}
+    command: [mongod, --quiet, --logpath, /var/log/mongodb/mongod.log]
+    volumes: [mongo:/data/db]
+    restart: unless-stopped
+
+  mcrit-server:
+    image: mcrit-server:${MCRIT_TAG:-1.5.3}
+    build: *mcrit-build
+    entrypoint: [/entry_server.sh]
+    volumes: ["${MCRIT_DIR:-../../docker-mcrit}/config/:/opt/mcrit/mcrit/config/"]
+    depends_on: [mongodb]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/status', timeout=5)"]
+      interval: 10s
+      timeout: 8s
+      retries: 30
+      start_period: 20s
+
+  mcrit-worker:
+    image: mcrit-server:${MCRIT_TAG:-1.5.3}
+    entrypoint: [/entry_worker.sh]
+    volumes: ["${MCRIT_DIR:-../../docker-mcrit}/config/:/opt/mcrit/mcrit/config/"]
+    depends_on: [mongodb]
+    restart: unless-stopped
+
+  mcritweb:
+    profiles: [web]
+    image: mcritweb:${MCRITWEB_TAG:-1.4.7}
+    build:
+      context: ${MCRIT_DIR:-../../docker-mcrit}/docker/mcritweb/
+      args:
+        MCRITWEB_BRANCH: ${MCRITWEB_BRANCH:-v1.4.7}
+        MCRIT_TAG: ${MCRIT_TAG:-1.5.3}
+    entrypoint: [/entry_web_prod.sh]
+    volumes: [mcritweb:/opt/mcritweb/instance]
+    depends_on: [mcrit-server]
+    ports: ["127.0.0.1:${MCRITWEB_PORT:-5000}:5000"]
+    restart: unless-stopped
+
+  matchplate:
+    image: matchplate:latest
+    environment:
+      MCRIT_SERVER: http://mcrit-server:8000
+    volumes:
+      - rustup:/opt/rustup
+      - build:/opt/matchplate/build
+      - cargo-registry:/opt/cargo/registry
+      - cargo-git:/opt/cargo/git
+      - ${SAMPLES_DIR:-../samples}:/samples:ro
+      - ${OUT_DIR:-../out}:/opt/matchplate/out
+    depends_on:
+      mcrit-server: {condition: service_healthy}
+      mcrit-worker: {condition: service_started}
+
+volumes:
+  mongo:          {name: matchplate-standalone-mongo}
+  mcritweb:       {name: matchplate-standalone-mcritweb}
+  rustup:         {name: matchplate-standalone-rustup}
+  build:          {name: matchplate-standalone-build}
+  cargo-registry: {name: matchplate-standalone-cargo-registry}
+  cargo-git:      {name: matchplate-standalone-cargo-git}

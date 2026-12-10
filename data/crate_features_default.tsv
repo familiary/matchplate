@@ -1,0 +1,14 @@
+# Features for crates whose default build carries none of their own code
+# (run_sample.sh step 4, MATCHPLATE_FEATURES_DEFAULT=1; opt-in, see
+# its evaluation; docs/EVALUATION.md). The same feature sets were used for the
+# published mcrit-data reference rows. A crate that fails with these is rebuilt at default features.
+#
+# crate<TAB>features
+tokio	full,test-util
+hyper	full
+hyper-util	full
+tower	full
+tokio-util	full
+mio	os-poll,net,os-ext
+reqwest	blocking,json,cookies,gzip,brotli,deflate,stream,multipart
+time	formatting,parsing,macros,local-offset

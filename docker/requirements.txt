@@ -1,0 +1,19 @@
+# Exactly the versions verified on the development box. SMDA
+# brings purepdb, pycxxfilt, capstone, dnfile and dncil with it; they are pinned
+# too, because a transitive bump is how pic_hash generations get mixed.
+smda==4.8.0
+mcrit==1.8.1
+purepdb==0.5.0
+lief==1.0.0
+pycxxfilt==0.1.0
+capstone==5.0.9
+dnfile==0.18.0
+dncil==1.0.2
+pefile==2024.8.26
+PyYAML==6.0.3
+yara-python==4.5.4
+tomlkit==0.15.1
+requests==2.34.2
+# run_sample.sh step 7 (consumers/smda_mcrit/rerank.py) imports numpy directly; pinned, not left to
+# whichever version a transitive dependency happens to pull.
+numpy==2.5.2

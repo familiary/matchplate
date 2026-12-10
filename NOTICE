@@ -1,0 +1,44 @@
+matchplate is licensed under the GNU General Public License v3.0; see LICENSE.
+
+This project incorporates material from third-party sources:
+
+1. RIFT — https://github.com/microsoft/RIFT
+   MIT License, Copyright (c) Microsoft Corporation.
+   Reused: data/rustc_hashes.json (rustc commit-hash -> version dataset, derived
+   from the Rust project's own channel manifests at static.rust-lang.org), and
+   design/patterns from librift/rift_meta.py (target-env marker table, crate and
+   commit-hash extraction approach).
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+   Microsoft's name and trademarks are not licensed; no endorsement is implied.
+
+2. rustbininfo / rustbinsign — https://github.com/N0fix/rustbinsign
+   Apache License 2.0, by the rustbinsign authors (N0fix).
+   The four crate-path extraction regexes and the dependency-imphash concept in
+   rustfp.py are derived from this project; the regexes were adapted, and no
+   other code was copied. The Apache License 2.0 text is available at
+   https://www.apache.org/licenses/LICENSE-2.0
+
+3. JPCERT/CC Rust binary analysis research
+   https://github.com/JPCERTCC/rust-binary-analysis-research-en
+   Build-profile marker strings used in rust_detect.yar and rustfp.py are drawn
+   from the YARA rules published in chapter 3 of that report. Only the marker
+   strings were taken (they are rustc's own panic and runtime messages); no
+   code was copied. That repository carries no licence file.
