@@ -1,3 +1,5 @@
+# shellcheck shell=bash disable=SC2034
+# A target spec: sourced by qa/build_target.sh, which reads the variables it sets.
 # QA target: Mythic thanatos -- a REAL Rust C2 agent, built INERT.
 #
 # Why this target exists. ripgrep/hyperfine/fd/tokei are one dependency family:

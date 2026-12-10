@@ -1,3 +1,5 @@
+# shellcheck shell=bash disable=SC2034
+# A target spec: sourced by qa/build_target.sh, which reads the variables it sets.
 # QA target: ripgrep 14.1.1 on x86_64-unknown-linux-gnu
 #
 # The same source and version as targets/ripgrep.sh, deliberately. Every

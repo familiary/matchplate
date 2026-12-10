@@ -227,7 +227,7 @@ PYPROF
         1.[0-9].*|1.[0-6][0-9].*|1.7[0-9].*|1.8[0-4].*)  # <1.85: edition-2024 deps need the sweep (2026-09-28, rg-1.83)
             if timeout 300 rustup run "$RUSTC_VER" cargo generate-lockfile \
                     --manifest-path "$member/Cargo.toml" >>"$LOG" 2>&1 \
-               && [ -f "$gitdir/Cargo.lock" -o -f "$member/Cargo.lock" ]; then
+               && { [ -f "$gitdir/Cargo.lock" ] || [ -f "$member/Cargo.lock" ]; }; then
                 lock="$gitdir/Cargo.lock"; [ -f "$lock" ] || lock="$member/Cargo.lock"
                 sweep=$("$ROOT/.venv/bin/python" "$ROOT/builder/msrv_pin.py" \
                         --rustc "$RUSTC_VER" --lockfile "$lock" --era 2>>"$LOG")
@@ -270,7 +270,7 @@ PYPROF
             --manifest-path "$member/Cargo.toml" >>"$LOG" 2>&1
         lock="$gitdir/Cargo.lock"; [ -f "$lock" ] || lock="$member/Cargo.lock"
         npin=0
-        for pass in 1 2; do
+        for _ in 1 2; do              # two passes: a pin can expose another
             pins=$(python3 - "$lock" "$MATCHPLATE_PIN_FROM" <<'PYPIN'
 import re, sys, os
 lock = open(sys.argv[1]).read() if os.path.exists(sys.argv[1]) else ""

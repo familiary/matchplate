@@ -1,3 +1,5 @@
+# shellcheck shell=bash disable=SC2034
+# A target spec: sourced by qa/build_target.sh, which reads the variables it sets.
 # opt-level=z point for hyperfine, built for the profile-inference tests.
 #
 # The opt-level finding so far comes from one program: ripgrep, whose crate

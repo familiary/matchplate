@@ -1,3 +1,5 @@
+# shellcheck shell=bash disable=SC2034
+# A target spec: sourced by qa/build_target.sh, which reads the variables it sets.
 # opt-level=z point. The transfer test covered project, lto and rustc version
 # but NOT opt-level -- and win.geckostealer, the one malware sample built at
 # optz, is also the one where funclet detection found almost nothing (3.9% vs
