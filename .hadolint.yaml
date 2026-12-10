@@ -1,0 +1,5 @@
+ignored:
+  # Debian's archive keeps one version of each package per release and drops it on the next point
+  # update, so a pinned apt version is a build that stops working rather than a reproducible one.
+  # The Python packages, which decide the results, are pinned in docker/requirements.txt.
+  - DL3008
