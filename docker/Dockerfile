@@ -40,7 +40,8 @@ ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo \
     CARGO_INCREMENTAL=0 \
     MCRIT_SERVER=http://127.0.0.1:8010
 RUN mkdir -p /opt/rustup /opt/cargo && chown matchplate: /opt/rustup /opt/cargo
-USER matchplate
+# numeric ids, so the host can resolve them: 1000 is the matchplate user created above
+USER 1000
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup-init.sh \
     && sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain none --no-modify-path \
     && rm /tmp/rustup-init.sh \
@@ -50,25 +51,25 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup-ini
 #   Without them every container re-downloads every crate.
 
 # The repository, from `git archive` (see build.sh).
-USER root
+USER 0
 COPY --chown=matchplate:matchplate . /opt/matchplate
 # Scripts hardcode .venv/bin/python; point it at the image's interpreter.
 RUN mkdir -p /opt/matchplate/.venv/bin \
     && ln -s /usr/local/bin/python /opt/matchplate/.venv/bin/python \
     && ln -s /usr/local/bin/pip /opt/matchplate/.venv/bin/pip \
     && chown -R matchplate: /opt/matchplate/.venv
-USER matchplate
+USER 1000
 WORKDIR /opt/matchplate
 
 # The msvc support tree, seeded outside build/ because build/ is a volume at
 # runtime and would hide anything baked in there. The entrypoint copies it in.
-RUN ./builder/bootstrap_msvc.sh /opt/matchplate/.msvc-seed
-
+#
 # The runtime volume mountpoints must EXIST in the image, owned by the
 # unprivileged user: Docker initialises an empty named volume from the image's
 # directory, ownership included. Absent, the volume comes up root-owned and
 # nothing can be written -- the first smoke test of this image failed on it.
-RUN mkdir -p /opt/matchplate/build /opt/matchplate/logs /opt/matchplate/out
+RUN ./builder/bootstrap_msvc.sh /opt/matchplate/.msvc-seed \
+    && mkdir -p /opt/matchplate/build /opt/matchplate/logs /opt/matchplate/out
 
 ENTRYPOINT ["/opt/matchplate/docker/entrypoint.sh"]
 CMD ["./run_sample.sh"]
