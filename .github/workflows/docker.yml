@@ -1,0 +1,52 @@
+name: Docker build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docker/**"
+      - ".github/workflows/docker.yml"
+  pull_request:
+    paths:
+      - "docker/**"
+      - ".github/workflows/docker.yml"
+  schedule:
+    # the image installs from Debian, PyPI and rustup at build time, so drift originates
+    # upstream and waiting for a push here would not notice it
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build the image
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # build.sh builds from `git archive HEAD`, exactly as users do, rather than from the
+      # working tree a Buildx context would use
+      - name: Build with docker/build.sh
+        run: docker/build.sh
+
+      - name: Check the image's tools and imports
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint /bin/sh matchplate:latest -c '
+            set -e
+            command -v rustup clang lld-link x86_64-w64-mingw32-objcopy i686-w64-mingw32-objcopy
+            test -f /opt/matchplate/.msvc-seed/lib64/msvc_compat.obj
+            python -c "import smda, mcrit, purepdb, lief, yara, numpy; print(\"imports ok\")"
+            python rustfp.py --help >/dev/null && echo "rustfp ok"'
