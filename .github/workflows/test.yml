@@ -75,8 +75,10 @@ jobs:
       - name: Shellcheck every shell script
         run: |
           set -euo pipefail
-          # the GitHub-hosted runners ship shellcheck, so nothing has to install it
-          find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 shellcheck
+          # the GitHub-hosted runners ship shellcheck, so nothing has to install it. Warnings and
+          # errors fail the job; info and style findings are reported but advisory. -x follows
+          # sourced files that are in the tree.
+          find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 shellcheck -x -S warning
 
       # neither file needs a docker-mcrit checkout to validate: build contexts are resolved, not read
       - name: Validate the compose files

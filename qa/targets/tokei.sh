@@ -1,3 +1,5 @@
+# shellcheck shell=bash disable=SC2034
+# A target spec: sourced by qa/build_target.sh, which reads the variables it sets.
 # QA target 4: serde/rayon/term, a different neighbourhood again, and a
 # deliberately more distant test than fd for the multi-project fit.
 NAME=tokei

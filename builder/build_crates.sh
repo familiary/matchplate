@@ -365,7 +365,7 @@ PYPROF
         [ -f "$dir/Cargo.lock" ] || timeout 300 rustup run "$RUSTC_VER" cargo generate-lockfile \
             --manifest-path "$dir/Cargo.toml" >>"$LOG" 2>&1
         npin=0
-        for pass in 1 2; do
+        for _ in 1 2; do              # two passes: a pin can expose another
             pins=$(python3 - "$dir/Cargo.lock" "$MATCHPLATE_PIN_FROM" <<'PYPIN'
 import re, sys
 lock = open(sys.argv[1]).read() if __import__("os").path.exists(sys.argv[1]) else ""
@@ -665,7 +665,7 @@ if [ -n "${MATCHPLATE_PIN_FROM:-}" ] && [ -s "$PINFAIL" ]; then
     say "  unpinned retry for $(wc -l < "$PINFAIL") crate(s) that failed pinned: $(cut -d' ' -f1 "$PINFAIL" | tr '\n' ' ')"
     retry="$WORK/.pinned_failures.retry"; cp "$PINFAIL" "$retry"
     for k in $(awk '{print $1"-"$2}' "$retry"); do rm -rf "$WORK/out/$k"; done
-    MATCHPLATE_PIN_FROM= MATCHPLATE_LOG_APPEND=1 "$0" "$retry" "$RUSTC_VER" "$TARGET" "$WORK"
+    MATCHPLATE_PIN_FROM="" MATCHPLATE_LOG_APPEND=1 "$0" "$retry" "$RUSTC_VER" "$TARGET" "$WORK"
     recovered=$(awk '{print $1"-"$2}' "$retry" | while read -r k; do
         [ -n "$(ls -A "$WORK/out/$k" 2>/dev/null)" ] && echo "$k"; done | wc -l)
     say "  unpinned retry recovered $recovered of $(wc -l < "$retry")"

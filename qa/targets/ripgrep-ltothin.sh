@@ -1,3 +1,5 @@
+# shellcheck shell=bash disable=SC2034
+# A target spec: sourced by qa/build_target.sh, which reads the variables it sets.
 # ripgrep at lto=thin -- the cell nothing has ever measured.
 #
 # The profile grid has 12 cells (4 opt x 3 lto), but every donor set built

@@ -1,3 +1,5 @@
+# shellcheck shell=bash disable=SC2034
+# A target spec: sourced by qa/build_target.sh, which reads the variables it sets.
 # QA target 3. Needed because every fitted funclet table is derived from
 # ripgrep alone; testing a multi-project fit requires a project held out of it.
 # fd is close to ripgrep in dependency shape (ignore/regex/globset) which makes
