@@ -149,6 +149,11 @@ def one_case(arch, kind, td):
 def main():
     for tool in ("i686-w64-mingw32-gcc", "x86_64-w64-mingw32-gcc", "gcc", "objdump"):
         if not shutil.which(tool):
+            # MATCHPLATE_TEST_REQUIRE_TOOLS=1 (set in CI): a missing tool is a failure, so a
+            # runner change cannot turn this test into a green no-op.
+            if os.environ.get("MATCHPLATE_TEST_REQUIRE_TOOLS") == "1":
+                print("  FAIL  %s not installed (MATCHPLATE_TEST_REQUIRE_TOOLS=1)" % tool)
+                return 1
             print("  SKIP  %s not installed" % tool)
             return 0
     ok = True
