@@ -142,7 +142,7 @@ Pass them with `-e NAME=value` on `docker compose run` / `docker run`. The full 
 | `RUSTC_VERSION=<x.y.z>` | the compiler version, when the sample carries none (e.g. from `rules/`) |
 | `PROFILE_OPT` + `PROFILE_LTO` | pin the profile and skip inference |
 | `SKIP_CRATE_DONOR=1` | profile inference from the std donor only: less memory, less certainty |
-| `MATCHPLATE_ALLOW_YANKED=1` | let old compilers use yanked era releases of dependencies |
+| `MATCHPLATE_ALLOW_YANKED=0` | don't let old compilers use yanked era releases of dependencies (on by default) |
 | `MATCHPLATE_FEATURES_DEFAULT=1` | build tokio, hyper and similar crates with their features |
 | `MATCHPLATE_MCRIT_STALL` | seconds a started MCRIT job may show no progress (default 7200) |
 

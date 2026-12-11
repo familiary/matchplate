@@ -105,7 +105,7 @@ The rebuilt references are **not** byte-identical across hosts: ripgrep's `.text
 
 | change | result | status |
 |---|---|---|
-| allow yanked era releases on old toolchains (`MATCHPLATE_ALLOW_YANKED`) | crates built 120 → 124 of 174 across six samples (rustc 1.39–1.79), 0 regressions | passed; opt-in, becoming the default |
+| allow yanked era releases on old toolchains (`MATCHPLATE_ALLOW_YANKED`) | crates built 120 → 124 of 174 across six samples (rustc 1.39–1.79), 0 regressions | passed; now the default (`=0` turns it off) |
 | build feature-gated crates with their features (`MATCHPLATE_FEATURES_DEFAULT`) | 2 of 5 targets measured; precision guard unchanged | paused |
 | pin all dependencies to the sample's versions by default | recall 9,253 → 9,240 | failed; stays opt-in |
 

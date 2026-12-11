@@ -6,6 +6,14 @@ All notable changes to matchplate are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Old toolchains now use yanked era releases of a dependency when every era release in its
+  compatibility class has been yanked upstream (e.g. futures-util 0.3.20–0.3.29 at rustc 1.70).
+  This was opt-in as `MATCHPLATE_ALLOW_YANKED=1`; it passed its pre-registered evaluation (crates
+  built 120 → 124 of 174, 0 regressions) and is now the default. `MATCHPLATE_ALLOW_YANKED=0`
+  turns it off.
+
 ### Added
 
 - CI: unit tests, shellcheck, compose validation, hadolint, YARA rule compilation, a weekly

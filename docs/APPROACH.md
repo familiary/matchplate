@@ -45,7 +45,7 @@ For each crate in the fingerprint, matchplate fetches that exact version from cr
 
 Things that make this work on old compilers and odd crates:
 - **Old compilers, new dependencies.** A crate's test dependencies resolve to today's releases, which often need a newer rustc. The builder pins them to versions that fit the compiler: by their declared minimum Rust version and by release date. It repeats this to a fixed point, and retries a crate unpinned if pinning breaks it.
-- **Yanked releases.** For some old compilers, every release in a compatible version range has been yanked. One example is futures-util 0.3.20–0.3.29 for rustc 1.70. `MATCHPLATE_ALLOW_YANKED=1` lets the pinner use them. It passed its evaluation and is opt-in for now.
+- **Yanked releases.** For some old compilers, every release in a compatible version range has been yanked. One example is futures-util 0.3.20–0.3.29 for rustc 1.70. The pinner uses them by default, since this passed its evaluation; `MATCHPLATE_ALLOW_YANKED=0` turns it off.
 - **Feature-gated crates.** tokio, hyper and similar crates compile almost none of their own code at default features. A crate that fails without a feature is retried with one (`data/crate_features.tsv`). `MATCHPLATE_FEATURES_DEFAULT=1` builds the known feature-gated crates with their features; it is opt-in.
 - **Crates carried twice** (e.g. hyper 0.14 and 1.x in one sample) are built in every version.
 - **Partial builds** are kept: a crate whose tests fail to compile but whose examples link still contributes.
