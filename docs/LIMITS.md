@@ -16,7 +16,7 @@ What matchplate cannot do, or does poorly, and why. Figures are from [`EVALUATIO
 - **Thin crates.** Crates whose code sits behind cargo features (tokio, hyper, reqwest, …) compile almost none of their own code at default features. The reference then carries only test scaffolding, which attracts wrong matches.
   - Step 5 lists them.
   - Building them with features by default is being evaluated; until then it's opt-in (`MATCHPLATE_FEATURES_DEFAULT=1`).
-- **Crates that don't build at the sample's compiler.** Old toolchains meet dependency trees that moved on. The builder pins dependencies down, but some crates still fail, and coverage drops with each one: clean runs reach 63–69% of matchable functions, runs that lose crates 30–42%.
+- **Crates that don't build at the sample's compiler.** Old toolchains meet dependency trees that moved on. The builder pins dependencies down, falling back to yanked era releases when upstream yanked all of them, but some crates still fail, and coverage drops with each one: clean runs reach 63–69% of matchable functions, runs that lose crates 30–42%.
 - **Code the references never contain.** Generic instances created only by the malware's own types aren't in any crate's tests. They're 43–63% of the library functions matchplate misses. This is the main ceiling on coverage.
 - **A statically linked msvc C runtime** (about 58% of msvc samples) stays unlabelled. Its code can't be rebuilt from licence-clean parts.
 - **Fat LTO** inlines across crate boundaries, so fewer functions survive as recognisable library functions. The profile is still inferred correctly.

@@ -242,10 +242,11 @@ def era_version(name, cutoff, compat_with=None):
            and (want_key is None or compat_key(n) == want_key)]
     time.sleep(1.0)                # crates.io asks for about one request a second
     cands = [(t, n) for t, n, y in rel if not y]
-    # Opt-in: when every era release in the class has been yanked upstream (futures-util
+    # When every era release in the class has been yanked upstream (futures-util
     # 0.3.20-0.3.29), take the newest yanked one; build_crates.sh applies it with stable
-    # cargo, which can lock a yanked version.
-    if not cands and os.environ.get("MATCHPLATE_ALLOW_YANKED") == "1":
+    # cargo, which can lock a yanked version. On by default since it passed its
+    # evaluation (EVALUATION.md); MATCHPLATE_ALLOW_YANKED=0 turns it off.
+    if not cands and os.environ.get("MATCHPLATE_ALLOW_YANKED", "1") != "0":
         cands = [(t, n) for t, n, _y in rel]
         if cands:
             print("  %s: every era release is yanked; using %s (MATCHPLATE_ALLOW_YANKED)"

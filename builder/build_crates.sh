@@ -167,8 +167,8 @@ if [ -z "${MATCHPLATE_LOG_APPEND:-}" ]; then
     fi
 fi
 
-# `cargo update --precise WANT -p SPEC` with the sample's own toolchain. With
-# MATCHPLATE_ALLOW_YANKED=1 (opt-in), a pin the old cargo refuses is retried with
+# `cargo update --precise WANT -p SPEC` with the sample's own toolchain. Unless
+# MATCHPLATE_ALLOW_YANKED=0 (it is on by default), a pin the old cargo refuses is retried with
 # stable cargo: since ~1.77 `--precise` accepts a YANKED version, and an old cargo
 # builds a yanked version once it is in Cargo.lock. Needed because upstream yanks
 # remove exactly the era releases an old graph needs -- futures-util 0.3.20-0.3.29
@@ -177,7 +177,7 @@ fi
 precise_pin() {   # <crate dir> <want> <spec>
     timeout 120 rustup run "$RUSTC_VER" cargo update --manifest-path "$1/Cargo.toml" \
         --precise "$2" -p "$3" >>"$LOG" 2>&1 && return 0
-    [ "${MATCHPLATE_ALLOW_YANKED:-0}" = "1" ] || return 1
+    [ "${MATCHPLATE_ALLOW_YANKED:-1}" != "0" ] || return 1
     # Stable cargo rewrites the lock as format v4, which old cargo cannot parse. For a
     # registry-only graph v3 and v4 differ only in the header, so a v3 lock is set back
     # to v3; older formats (v1/v2, no or another header) are not touched.

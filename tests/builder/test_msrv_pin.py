@@ -110,6 +110,35 @@ try:
 finally:
     os.unlink(lockpath)
 
+print("\nera_version -- yanked era releases are used by default")
+# futures-util at rustc 1.70: 0.3.20-0.3.29 are all yanked upstream. "mixed" keeps a
+# non-yanked release in the era, which must still win.
+STUB = {
+    "futures-util": [("0.3.21", "2022-02-06", True), ("0.3.28", "2023-03-30", True),
+                     ("0.3.31", "2024-10-18", False)],
+    "mixed":        [("0.3.19", "2021-12-18", False), ("0.3.28", "2023-03-30", True)],
+}
+m.api_versions = lambda name: STUB[name]
+m.time.sleep = lambda s: None
+saved = os.environ.pop("MATCHPLATE_ALLOW_YANKED", None)
+try:
+    check("a non-yanked era release still wins",
+          m.era_version("mixed", "2023-06-01") == "0.3.19")
+    check("every era release yanked -> newest yanked, by default",
+          m.era_version("futures-util", "2023-06-01") == "0.3.28")
+    os.environ["MATCHPLATE_ALLOW_YANKED"] = "1"
+    check("MATCHPLATE_ALLOW_YANKED=1 behaves like the default",
+          m.era_version("futures-util", "2023-06-01") == "0.3.28")
+    os.environ["MATCHPLATE_ALLOW_YANKED"] = "0"
+    check("MATCHPLATE_ALLOW_YANKED=0 -> no era version",
+          m.era_version("futures-util", "2023-06-01") is None)
+    check("MATCHPLATE_ALLOW_YANKED=0 keeps non-yanked picks",
+          m.era_version("mixed", "2023-06-01") == "0.3.19")
+finally:
+    os.environ.pop("MATCHPLATE_ALLOW_YANKED", None)
+    if saved is not None:
+        os.environ["MATCHPLATE_ALLOW_YANKED"] = saved
+
 print()
 if failures:
     print(f"{len(failures)} FAILED: " + "; ".join(failures))
