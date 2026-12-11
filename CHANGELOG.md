@@ -18,6 +18,9 @@ All notable changes to matchplate are recorded here. The format follows
 
 - CI: unit tests, shellcheck, compose validation, hadolint, YARA rule compilation, a weekly
   image build, and a changelog check on pull requests.
+- `MATCHPLATE_TEST_REQUIRE_TOOLS=1`: the label-export and PDB backend tests fail instead of
+  skipping when their tool is missing. CI sets it, and now installs mingw's gcc, which the
+  export test needs to build its fixtures and which CI did not install before.
 
 ## [0.1.0] - 2026-12-10
 

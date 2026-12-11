@@ -36,13 +36,14 @@ jobs:
           cache: pip
           cache-dependency-path: docker/requirements.txt
 
-      # mingw's objcopy for the label-export test and llvm-pdbutil as the reference for the PDB
-      # backend test; without them those tests skip rather than test anything
+      # mingw's gcc + objcopy for the label-export test and llvm-pdbutil as the reference for
+      # the PDB backend test. Locally those tests skip without them; here
+      # MATCHPLATE_TEST_REQUIRE_TOOLS=1 makes a missing tool a failure.
       - name: Install system tools the tests use
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends binutils-mingw-w64-x86-64 binutils-mingw-w64-i686 llvm
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 gcc-mingw-w64-i686 binutils-mingw-w64-x86-64 binutils-mingw-w64-i686 llvm
 
       # the scripts call .venv/bin/python, so the pinned set goes into a venv at that path
       - name: Install the pinned Python packages
@@ -52,6 +53,8 @@ jobs:
           .venv/bin/python -m pip install -r docker/requirements.txt pytest
 
       - name: Run the tests
+        env:
+          MATCHPLATE_TEST_REQUIRE_TOOLS: "1"
         run: .venv/bin/python -m pytest tests -v
 
   lint:

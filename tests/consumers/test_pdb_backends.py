@@ -15,6 +15,7 @@ Runs against the committed msvc fixture (fixtures/smda_pe_symbols/), plus every
 build/qa_foss/*/truth/*.exe with a PDB that qa/build_target.sh has built locally. Needs
 llvm-pdbutil as the reference and skips (exit 0, loudly) without it -- a box
 without the reference cannot check the claim, and must not report that it did.
+With MATCHPLATE_TEST_REQUIRE_TOOLS=1 (set in CI) a missing llvm-pdbutil fails instead.
 """
 import glob
 import os
@@ -26,6 +27,9 @@ sys.path.insert(0, os.path.join(ROOT, "consumers", "smda_mcrit"))
 os.environ["PATH"] = os.path.expanduser("~/.cargo/bin") + os.pathsep + os.environ.get("PATH", "")
 
 if not shutil.which("llvm-pdbutil"):
+    if os.environ.get("MATCHPLATE_TEST_REQUIRE_TOOLS") == "1":
+        print("FAIL: llvm-pdbutil not installed (MATCHPLATE_TEST_REQUIRE_TOOLS=1)")
+        sys.exit(1)
     print("SKIP: llvm-pdbutil not installed -- the reference is unavailable, so "
           "equality cannot be checked here")
     sys.exit(0)
