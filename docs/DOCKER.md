@@ -17,6 +17,7 @@ You need Docker with Compose v2, about 16 GB of RAM and 20 GB of free disk. From
 ```bash
 git clone https://github.com/familiary/matchplate && cd matchplate
 git clone https://github.com/danielplohmann/docker-mcrit ../docker-mcrit   # MCRIT's build files
+git -C ../docker-mcrit checkout 30a2763                                    # MCRIT 1.16.0, tested
 docker/build.sh                                                            # get the image
 mkdir -m 777 -p out && SAMPLES_DIR=/path/to/samples OUT_DIR=$PWD/out \
   docker compose -f docker/compose.standalone.yml run --rm matchplate ./run_sample.sh /samples/<file> <family>
@@ -73,7 +74,8 @@ Optional settings (environment):
 | `SAMPLES_DIR` | `../samples`: the repo's `samples/` | directory with samples, mounted read-only at `/samples` |
 | `OUT_DIR` | `../out`: the repo's `out/` | results; must be writable by uid 1000. Relative paths resolve against `docker/`, so an absolute path is safest |
 | `MCRIT_DIR` | `../docker-mcrit` next to the checkout | the docker-mcrit checkout used to build MCRIT |
-| `MCRIT_TAG` / `MCRIT_BRANCH` | the tested server version | MCRIT server version to build |
+| `MCRIT_TAG` / `MCRIT_BRANCH` | `1.16.0` / `v1.16.0` | MCRIT server version to build; keep `MCRIT_DIR` at the matching docker-mcrit commit, its `config/` is mounted into the server |
+| `MONGO_TAG` | `5.0` | MongoDB version. A newer major version may not open an older volume; the corpus is reset at every run, so removing `matchplate-standalone-mongo` loses nothing |
 | `MCRITWEB_PORT` | `5000` | web UI port (profile `web`) |
 
 ### Attach to an existing matchplate MCRIT

@@ -1,6 +1,7 @@
 # matchplate WITH its own MCRIT -- for a machine that has no MCRIT yet.
 #
 #   git clone https://github.com/danielplohmann/docker-mcrit ../docker-mcrit   # once
+#   git -C ../docker-mcrit checkout 30a2763     # MCRIT 1.16.0, the tested version
 #   docker/build.sh                                                        # once
 #   SAMPLES_DIR=/path/to/samples OUT_DIR=$PWD/out \
 #     docker compose -f docker/compose.standalone.yml run --rm matchplate \
@@ -8,9 +9,13 @@
 #
 # MongoDB, mcrit-server and mcrit-worker start automatically and stay up; the
 # matchplate container waits until MCRIT answers. MCRIT is built from
-# danielplohmann/docker-mcrit, exactly as the development deployment is, at the
-# versions in that checkout's .env -- server 1.5.3 is what matchplate is
-# verified against. First start builds the MCRIT images (a few minutes).
+# danielplohmann/docker-mcrit, exactly as the development deployment is. The
+# defaults below are server 1.16.0 and MCRITweb 1.6.0, the versions matchplate is
+# verified against (1.5.3 and 1.15.0 were tested too). The checkout's config/ is
+# mounted over the server's config, so it must match the server version: the
+# commit above does, and its config sets the pair budget that keeps the worker's
+# memory bounded on large MSVC samples. First start builds the MCRIT images (a few
+# minutes). MongoDB stays at 5.0 by default, so an existing volume keeps working.
 #
 # Everything lives in this project's OWN volumes (matchplate-standalone-*):
 # toolchains, reference sets and MCRIT's database. It cannot touch another
@@ -33,8 +38,8 @@ name: matchplate-standalone
 x-mcrit-build: &mcrit-build
   context: ${MCRIT_DIR:-../../docker-mcrit}/docker/mcrit/
   args:
-    MCRIT_TAG: ${MCRIT_TAG:-1.5.3}
-    MCRIT_BRANCH: ${MCRIT_BRANCH:-v1.5.3}
+    MCRIT_TAG: ${MCRIT_TAG:-1.16.0}
+    MCRIT_BRANCH: ${MCRIT_BRANCH:-v1.16.0}
 
 services:
   mongodb:
@@ -44,7 +49,7 @@ services:
     restart: unless-stopped
 
   mcrit-server:
-    image: mcrit-server:${MCRIT_TAG:-1.5.3}
+    image: mcrit-server:${MCRIT_TAG:-1.16.0}
     build: *mcrit-build
     entrypoint: [/entry_server.sh]
     volumes: ["${MCRIT_DIR:-../../docker-mcrit}/config/:/opt/mcrit/mcrit/config/"]
@@ -58,7 +63,7 @@ services:
       start_period: 20s
 
   mcrit-worker:
-    image: mcrit-server:${MCRIT_TAG:-1.5.3}
+    image: mcrit-server:${MCRIT_TAG:-1.16.0}
     entrypoint: [/entry_worker.sh]
     volumes: ["${MCRIT_DIR:-../../docker-mcrit}/config/:/opt/mcrit/mcrit/config/"]
     depends_on: [mongodb]
@@ -66,12 +71,13 @@ services:
 
   mcritweb:
     profiles: [web]
-    image: mcritweb:${MCRITWEB_TAG:-1.4.7}
+    image: mcritweb:${MCRITWEB_TAG:-1.6.0}
     build:
       context: ${MCRIT_DIR:-../../docker-mcrit}/docker/mcritweb/
       args:
-        MCRITWEB_BRANCH: ${MCRITWEB_BRANCH:-v1.4.7}
-        MCRIT_TAG: ${MCRIT_TAG:-1.5.3}
+        MCRITWEB_BRANCH: ${MCRITWEB_BRANCH:-v1.6.0}
+        MCRITWEB_TAG: ${MCRITWEB_TAG:-1.6.0}
+        MCRIT_TAG: ${MCRIT_TAG:-1.16.0}
     entrypoint: [/entry_web_prod.sh]
     volumes: [mcritweb:/opt/mcritweb/instance]
     depends_on: [mcrit-server]

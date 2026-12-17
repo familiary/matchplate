@@ -50,6 +50,7 @@ Docker is the recommended way to run matchplate: nothing to install natively, it
 ```bash
 git clone https://github.com/familiary/matchplate && cd matchplate
 git clone https://github.com/danielplohmann/docker-mcrit ../docker-mcrit   # MCRIT's build files
+git -C ../docker-mcrit checkout 30a2763                                    # MCRIT 1.16.0, tested
 docker/build.sh                                                            # get the image
 mkdir -m 777 -p out && SAMPLES_DIR=/path/to/samples OUT_DIR=$PWD/out \
   docker compose -f docker/compose.standalone.yml run --rm matchplate ./run_sample.sh /samples/<file> <family>
