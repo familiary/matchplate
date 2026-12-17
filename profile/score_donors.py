@@ -37,8 +37,11 @@ def main(argv=None):
     from symbols_pe import collect, label_report, RE_PLACEHOLDER
 
     from mcrit_wait import guard  # awaitResult with stall/timeout limits
+    import funclets
     client = guard(McritClient(mcrit_server=args.server))
     dis = Disassembler()
+    drop_funclets = funclets.probe_drop_enabled()
+    dropped = []        # funclets removed per donor ingested here
 
     print("=== ingesting donor probes ===")
     for prof in sorted(os.listdir(args.donors)):
@@ -59,6 +62,8 @@ def main(argv=None):
         if data[:2] == b"MZ":
             syms, st = collect(path)
             label_report(report, syms, st.get("proc_ranges"))
+        if drop_funclets:
+            dropped.append(funclets.drop_from_report(report, path))
         report.family, report.version, report.is_library = family, prof, True
         res = client.addReport(report)
         job = res[1] if isinstance(res, tuple) and len(res) == 2 else res
@@ -78,12 +83,19 @@ def main(argv=None):
     smp = client.getSampleBySha256(sha)
     if smp is None:
         report = dis.disassembleFile(args.sample)
+        if drop_funclets:
+            print("  funclets removed: %d from the sample, %d from %d donor(s) ingested here"
+                  " (MATCHPLATE_PROBE_FUNCLETS=keep keeps them)"
+                  % (funclets.drop_from_report(report, args.sample), sum(dropped), len(dropped)))
         report.family, report.version, report.is_library = "sample.under.test", "0", False
         res = client.addReport(report)
         job = res[1] if isinstance(res, tuple) and len(res) == 2 else res
         if isinstance(job, str):
             client.awaitResult(job)
         smp = client.getSampleBySha256(sha)
+    elif drop_funclets and dropped:
+        print("  funclets removed: %d from %d donor(s) ingested here (sample already present)"
+              % (sum(dropped), len(dropped)))
 
     print(f"\n=== matching sample {sha[:8]}… (id {smp.sample_id}) ===")
     job = client.requestMatchesForSample(smp.sample_id, force_recalculation=True)

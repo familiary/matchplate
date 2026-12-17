@@ -13,6 +13,13 @@ All notable changes to matchplate are recorded here. The format follows
   This was opt-in as `MATCHPLATE_ALLOW_YANKED=1`; it passed its pre-registered evaluation (crates
   built 120 → 124 of 174, 0 regressions) and is now the default. `MATCHPLATE_ALLOW_YANKED=0`
   turns it off.
+- Profile inference (run_sample.sh steps 3a and 3b) no longer sends MSVC EH cleanup funclets to
+  MCRIT, from the donors or from the sample. They are near-identical across profile cells and
+  made most of the MinHash candidate pairs: on one sample, 96.6% of 202M pairs, enough to OOM an
+  MCRIT 1.5.3 worker. Pre-registered on the 22 ground-truth targets: right on 22 (21 keeping
+  them), 0 regressions, median margin 12.3% → 24.0%, MCRIT matching time ×0.25, worker memory
+  ×0.48. `MATCHPLATE_PROBE_FUNCLETS=keep` restores the old behaviour. Step 3a now prints how
+  many funclets it removed.
 
 ### Added
 

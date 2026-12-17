@@ -47,6 +47,8 @@ Three of the four ELF hits at 75 are the same glibc startup stub, so they're arg
 
 The inference rule (step 3) picks the right (opt-level, LTO) cell on **22 of 22** targets of known profile: 21 clear, 1 tie between opt2 and opt3. The rule it replaced got 12 of 22.
 
+Re-measured on MCRIT 1.16.0, the near-tie (tokei with fat LTO) tipped to opt2 by one function: 21 of 22. With EH cleanup funclets dropped from the probes (now the default, see below) it is 22 of 22 again, 21 clear and 1 weak (thanatos, linux-gnu, 0.9% margin in both arms). The median winning margin went from 12.3% to 24.0%, and the std donor on its own read all three fat-LTO targets right (19 → 22). MSVC funclets are near-identical across profile cells, so they add MinHash pairs but no signal: dropping them cut MCRIT's matching time to a quarter and the worker's peak memory to half (medians over the 22 targets; xh 11.6 → 2.1 GiB). End-to-end, the probe steps were 18% faster, part of which is run order rather than the change.
+
 That rule was not the pre-registered primary. The primary (std-donor exact matches) got 5 of 7 held-out targets against a bar of 6, and failed. The secondary (crate-donor exact matches over all code) got 7 of 7: 6 clear and 1 exact tie (opt3/fat vs opt2/fat, where the true cell came first only by table order). It became the default, and margins under 2% are flagged as weak.
 
 ## Names
@@ -106,6 +108,7 @@ The rebuilt references are **not** byte-identical across hosts: ripgrep's `.text
 | change | result | status |
 |---|---|---|
 | allow yanked era releases on old toolchains (`MATCHPLATE_ALLOW_YANKED`) | crates built 120 → 124 of 174 across six samples (rustc 1.39–1.79), 0 regressions | passed; now the default (`=0` turns it off) |
+| drop EH cleanup funclets from the profile probes (`MATCHPLATE_PROBE_FUNCLETS`) | right profile on 22 of 22 targets vs 21 keeping them, 0 regressions; MCRIT matching time ×0.25, worker memory ×0.48 | passed; now the default (`=keep` turns it off) |
 | build feature-gated crates with their features (`MATCHPLATE_FEATURES_DEFAULT`) | 2 of 5 targets measured; precision guard unchanged | paused |
 | pin all dependencies to the sample's versions by default | recall 9,253 → 9,240 | failed; stays opt-in |
 
