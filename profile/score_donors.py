@@ -20,6 +20,29 @@ import os
 import re
 import sys
 
+RE_CELL = re.compile(r"^opt[23sz]_lto(off|thin|fat)$")    # probe_optlevel.CELLS
+NOT_BINARY = (".pdb", ".smda", ".smda.gz", ".log")
+
+
+def donor_cells(root):
+    """[(cell, binary path)] for the std donor dir, one binary per profile cell.
+
+    Only profile-cell directories count: the donor dir also holds build_logs/, whose
+    first .log file was once disassembled as a "probe.std.build_logs" donor. Within a
+    cell, SMDA caches (.smda.gz), PDBs and logs are skipped, and the choice is sorted so
+    it does not depend on directory order.
+    """
+    out = []
+    for cell in sorted(os.listdir(root)):
+        d = os.path.join(root, cell)
+        if not RE_CELL.match(cell) or not os.path.isdir(d):
+            continue
+        binaries = sorted(f for f in os.listdir(d)
+                          if not f.endswith(NOT_BINARY) and os.path.isfile(os.path.join(d, f)))
+        if binaries:
+            out.append((cell, os.path.join(d, binaries[0])))
+    return out
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))), "consumers", "smda_mcrit"))
 
@@ -44,14 +67,7 @@ def main(argv=None):
     dropped = []        # funclets removed per donor ingested here
 
     print("=== ingesting donor probes ===")
-    for prof in sorted(os.listdir(args.donors)):
-        d = os.path.join(args.donors, prof)
-        if not os.path.isdir(d):
-            continue
-        binaries = [f for f in os.listdir(d) if not f.endswith((".pdb", ".smda"))]
-        if not binaries:
-            continue
-        path = os.path.join(d, binaries[0])
+    for prof, path in donor_cells(args.donors):
         data = open(path, "rb").read()
         sha = hashlib.sha256(data).hexdigest()
         family = f"probe.std.{prof}"
