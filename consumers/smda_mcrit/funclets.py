@@ -141,6 +141,34 @@ def parents(smda_report, funclet_offsets):
     return out
 
 
+def probe_drop_enabled():
+    """The profile probes (run_sample.sh steps 3a/3b) ingest donors and the sample without
+    EH cleanup funclets. On by default; MATCHPLATE_PROBE_FUNCLETS=keep turns it off.
+
+    Why: on windows-msvc, funclets are about half of a binary's functions and are
+    near-identical across binaries and profile cells, so they carry no profile signal but
+    dominate MinHash candidate generation: every sample funclet becomes a candidate of every
+    donor funclet. On a win.funksec sample with base64 as crate donor that was 96.6% of 202M
+    candidate pairs, and an MCRIT 1.5.3 worker died of OOM. Pre-registered on the 22
+    ground-truth targets (docs/EVALUATION.md): right on 22 of 22 (21 without the drop),
+    a quarter of the MCRIT matching time, half the worker memory.
+    """
+    return os.environ.get("MATCHPLATE_PROBE_FUNCLETS", "drop") != "keep"
+
+
+def drop_from_report(smda_report, binary_path=None):
+    """Remove shape-detected funclets from `smda_report` in place; returns how many.
+
+    Shape detection (not symbol labels) on purpose, so donors with PDBs and a stripped
+    sample are treated the same way.
+    """
+    f = detect(smda_report, binary_path=binary_path, quiet=True)
+    if f:
+        smda_report.xcfg = {off: fn for off, fn in smda_report.xcfg.items() if off not in f}
+        smda_report._sorted_functions = None    # same invalidation as merge.filter_report
+    return len(f)
+
+
 def inheritance_map(smda_report, arch=None, table_path=None, binary_path=None):
     """{funclet offset: parent offset}, or {} on an unsupported architecture."""
     f = detect(smda_report, arch, table_path, binary_path)

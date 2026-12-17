@@ -182,6 +182,7 @@ probe_failed() {
 }
 PROBE=$("$PY" "$ROOT/profile/score_donors.py" --donors "$DONORS" --sample "$SAMPLE" 2>&1) \
     || probe_failed $? "$PROBE"
+echo "$PROBE" | grep '^  funclets removed' || true
 echo "$PROBE" | tail -14
 INFERRED=$(echo "$PROBE" | sed -n 's/.*INFERRED PROFILE: \([a-z0-9sz_]*\).*/\1/p' | head -1)
 OPT=$(echo "$INFERRED" | sed -n 's/^opt\([0-9sz]\)_lto.*/\1/p')
@@ -193,7 +194,10 @@ LTO=$(echo "$INFERRED" | sed -n 's/^opt[0-9sz]_lto\(.*\)$/\1/p')
 # ground-truth targets: the old split --
 # opt-level from the crate donor's crate-owned matches, lto from the std donor --
 # was right on 12; the crate donor on exact_all on 22 (21 clear, one opt2/opt3
-# tie). An earlier 5/5 for the crate-owned column did not hold once
+# tie). With EH funclets dropped from both probes (MATCHPLATE_PROBE_FUNCLETS,
+# default) it is 22 of 22 on MCRIT 1.16.0, where keeping them got 21: funclets
+# are near-identical across cells, add no signal and most of the MinHash pairs.
+# An earlier 5/5 for the crate-owned column did not hold once
 # thin-LTO cells and other donor crates (anstream) were in play; the std donor
 # misreads fat/thin LTO. A margin under 2% is reported as weak.
 #

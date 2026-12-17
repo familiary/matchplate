@@ -128,6 +128,10 @@ def ingest(client, dis, path, family, version):
     if data[:2] == b"MZ":
         syms, st = collect(path)
         label_report(report, syms, st.get("proc_ranges"))
+    import funclets
+    nf = 0
+    if funclets.probe_drop_enabled():
+        nf = funclets.drop_from_report(report, path)     # after caching: the .smda cache stays whole
     report.family, report.version, report.is_library = family, version, True
     res = client.addReport(report)
     job = res[1] if isinstance(res, tuple) and len(res) == 2 else res
@@ -140,7 +144,7 @@ def ingest(client, dis, path, family, version):
     n = len(list(report.getFunctions()))
     named = sum(1 for f in report.getFunctions() if f.function_name)
     return ((smp.sample_id if smp else None), sha,
-            "%d fns, %d named" % (n, named), family)
+            "%d fns, %d named%s" % (n, named, ", %d funclets dropped" % nf if nf else ""), family)
 
 
 def resolve_names(client, fids, batch=500):
@@ -221,7 +225,7 @@ def main(argv=None):
               % len(reused))
         print("     They still count -- the tally keys on sample_id -- but a sample")
         print("     ingested by merge.py was deduped on (pic_hash, name) against the")
-        print("     whole corpus and had funclets dropped, so it carries fewer")
+        print("     whole corpus, so it carries fewer")
         print("     functions than the freshly ingested cells and is NOT on equal")
         print("     terms with them. Reset the corpus and rerun for a clean matrix:")
         for kind, cell, got in reused:
@@ -233,6 +237,10 @@ def main(argv=None):
     if smp is None:
         print("\n=== ingesting the target (not a library) ===")
         report = dis.disassembleFile(args.sample)
+        import funclets
+        if funclets.probe_drop_enabled():
+            print("  sample: %d funclets removed (MATCHPLATE_PROBE_FUNCLETS=keep keeps them)"
+                  % funclets.drop_from_report(report, args.sample))
         report.family, report.version, report.is_library = "sample.under.test", "0", False
         res = client.addReport(report)
         job = res[1] if isinstance(res, tuple) and len(res) == 2 else res
@@ -295,7 +303,8 @@ def main(argv=None):
         # Both arms rank on ALL exact matches. The crate arm used to rank on its
         # crate-owned column: on 22 ground-truth targets that combine was
         # right on 12, while the crate donor ranked on exact_all was right on 22
-        # (21 clear, 1 opt2/opt3 tie; docs/EVALUATION.md). The
+        # (21 clear, 1 opt2/opt3 tie; docs/EVALUATION.md); with funclets dropped
+        # from the probes, 22 of 22 again on MCRIT 1.16.0 (21 clear). The
         # crate donor's std generics are instantiated at the probe cell's profile
         # and outnumber the tiny std donor's, so they carry the signal.
         rank_on = "exact_all"
