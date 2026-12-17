@@ -37,6 +37,15 @@ All notable changes to matchplate are recorded here. The format follows
   skipping when their tool is missing. CI sets it, and now installs mingw's gcc, which the
   export test needs to build its fixtures and which CI did not install before.
 
+### Fixed
+
+- Profile inference step 3a (`profile/score_donors.py`) read every directory of the std donor
+  dir as a profile cell, so `build_logs/` became a "probe.std.build_logs" donor and one of its
+  `.log` files was disassembled. Nothing from it reached MCRIT, but it was counted as a donor.
+  Within a cell the binary was picked in directory order, without excluding the
+  `donor.exe.smda.gz` cache. It now reads only the twelve `opt*_lto*` cells and skips SMDA
+  caches, PDBs and logs.
+
 ## [0.1.0] - 2026-12-10
 
 First public release.
