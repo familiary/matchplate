@@ -8,6 +8,14 @@ All notable changes to matchplate are recorded here. The format follows
 
 ### Changed
 
+- `docker/compose.standalone.yml` now builds MCRIT server 1.16.0 and MCRITweb 1.6.0 by
+  default (was 1.5.3 / 1.4.7). Servers from 1.7.0 on cap the MinHash candidate pairs per
+  batch: on a large MSVC sample a 1.5.3 worker was OOM-killed in profile inference, where 1.16.0
+  finishes. The quick starts pin the docker-mcrit clone to 30a2763 (MCRIT 1.16.0), because its
+  `config/` is mounted over the server's. To update an existing setup:
+  `git -C ../docker-mcrit fetch && git -C ../docker-mcrit checkout 30a2763`. The next start
+  builds the new images. To stay on 1.5.3, set `MCRIT_TAG=1.5.3 MCRIT_BRANCH=v1.5.3
+  MCRITWEB_TAG=1.4.7 MCRITWEB_BRANCH=v1.4.7` with docker-mcrit at 8824fb0.
 - Old toolchains now use yanked era releases of a dependency when every era release in its
   compatibility class has been yanked upstream (e.g. futures-util 0.3.20–0.3.29 at rustc 1.70).
   This was opt-in as `MATCHPLATE_ALLOW_YANKED=1`; it passed its pre-registered evaluation (crates

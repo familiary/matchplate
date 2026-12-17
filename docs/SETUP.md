@@ -89,9 +89,10 @@ matchplate uses MCRIT's docker deployment from upstream. It generates its own co
 
 ```bash
 git clone https://github.com/danielplohmann/docker-mcrit ~/docker-mcrit
+git -C ~/docker-mcrit checkout 30a2763   # MCRIT 1.16.0, MCRITweb 1.6.0: the tested versions
 ```
 
-The MCRIT server version comes from that checkout's `.env` (`MCRIT_TAG`, `MCRIT_BRANCH`). Tested with servers 1.5.3, 1.15.0 and 1.16.0 against client 1.8.1. If the `.env` names a version not on that list, set `MCRIT_TAG=1.16.0` and `MCRIT_BRANCH=v1.16.0` there. The client pin in `docker/requirements.txt` is the hard one: client and server versions can differ, but SMDA and the MCRIT client must not.
+The MCRIT server version comes from that checkout's `.env` (`MCRIT_TAG`, `MCRIT_BRANCH`). Tested with servers 1.5.3, 1.15.0 and 1.16.0 against client 1.8.1; 1.16.0 is the recommended one. Servers from 1.7.0 on cap the MinHash candidate pairs per batch, which keeps the worker's memory bounded on large MSVC samples: a 1.5.3 worker was OOM-killed on one, where 1.16.0 finished at 8.7 GiB. The checkout's `config/` is mounted over the server's own config, so keep the checkout and the server version together (the commit above). If the `.env` names a version not on that list, set `MCRIT_TAG=1.16.0` and `MCRIT_BRANCH=v1.16.0` there. The client pin in `docker/requirements.txt` is the hard one: client and server versions can differ, but SMDA and the MCRIT client must not.
 
 **Required on Linux ≥ 6.19** (check `uname -r`): mongo 8 does not start there, so pin 7.0.
 `mcrit.sh up` refuses to start otherwise.
