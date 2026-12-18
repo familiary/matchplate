@@ -154,6 +154,7 @@ Samples are only read, never executed. Keep them outside the repo, readable but 
 | `ALLOW_NO_DONOR=1` | continue when no std donor builds (pin the profile too) |
 | `PROFILE_ONLY=1` | stop after step 3 |
 | `RUSTC_VERSION=<x.y.z>` | the rustc version, when step 1 finds none (e.g. from the rules in `rules/`); the run marks it as assumed |
+| `TARGET_TRIPLE=<triple>` | the target triple, when step 1 finds none; the run marks it as assumed |
 | `MATCHPLATE_ALLOW_YANKED=0` | don't let old toolchains use yanked era releases of dependencies (on by default since it passed its evaluation) |
 | `MATCHPLATE_PROBE_FUNCLETS=keep` | keep EH cleanup funclets in the profile probes (step 3). They are dropped by default since that passed its evaluation: same or better profiles, a quarter of the MCRIT matching work |
 | `MATCHPLATE_FEATURES_DEFAULT=1` | build known feature-gated crates (tokio, hyper, …) with their features (opt-in) |
