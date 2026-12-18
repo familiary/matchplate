@@ -74,7 +74,7 @@ if [ "$TARGET" = "?" ] && [ -n "${TARGET_TRIPLE:-}" ]; then
     TARGET="$TARGET_TRIPLE"
     echo "  !! target $TARGET is ASSUMED (TARGET_TRIPLE), not recovered from the sample" >&2
 fi
-[ "$TARGET" = "?" ] && { echo "no target triple recovered; cannot proceed" >&2; exit 1; }
+[ "$TARGET" = "?" ] && { echo "no target triple recovered; cannot proceed (set TARGET_TRIPLE if you know it, e.g. x86_64-pc-windows-msvc)" >&2; exit 1; }
 # The donor grid is opt{2,3,s,z} x lto{off,thin,fat}: it has no dev (opt-level 0)
 # cell, so a debug build gets the nearest wrong profile and a near-empty result
 #. rustfp's "dev" only means both the
