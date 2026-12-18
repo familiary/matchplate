@@ -39,6 +39,11 @@ All notable changes to matchplate are recorded here. The format follows
 
 ### Fixed
 
+- The main match (step 6) reused the profile probes' copy of the sample, which since the
+  funclet change above is ingested without its EH funclets. Runs that inferred their profile
+  therefore matched about half of an MSVC sample's functions and lost funclet inheritance;
+  runs with a pinned profile were not affected. Step 5a now drops that copy with the probe
+  families, so step 6 ingests the whole sample. Unreleased; v0.1.0 is not affected.
 - Profile inference step 3a (`profile/score_donors.py`) read every directory of the std donor
   dir as a profile cell, so `build_logs/` became a "probe.std.build_logs" donor and one of its
   `.log` files was disassembled. Nothing from it reached MCRIT, but it was counted as a donor.
