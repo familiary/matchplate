@@ -399,13 +399,17 @@ c = McritClient(mcrit_server=os.environ.get("MCRIT_SERVER", "http://127.0.0.1:80
 s = c.getSamples()
 rows = list(s.values()) if isinstance(s, dict) else list(s)
 rows = [r.toDict() if hasattr(r, "toDict") else r for r in rows]
+# "sample.under.test" is the probes' own copy of the sample. It was ingested with
+# EH funclets removed (MATCHPLATE_PROBE_FUNCLETS), so step 6 must not reuse it:
+# dropping it here makes match_sample.py ingest the whole sample.
 fams = sorted({r.get("family") for r in rows
-               if str(r.get("family") or "").startswith("probe.")})
+               if str(r.get("family") or "").startswith("probe.")
+               or r.get("family") == "sample.under.test"})
 print(" ".join(fams))
 PYPROBE
 )
 if [ -n "${PROBE_FAMS// /}" ]; then
-    echo "  dropping: $(echo "$PROBE_FAMS" | wc -w) probe families"
+    echo "  dropping: $(echo "$PROBE_FAMS" | wc -w) probe families (incl. the probes' copy of the sample)"
     "$PY" "$ROOT/deploy/corpus.py" drop $PROBE_FAMS --yes 2>&1 | tail -1
 else
     echo "  none present"
