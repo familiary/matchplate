@@ -55,10 +55,10 @@ echo "id:     $SID"
 # ---------------------------------------------------------------- 1. fingerprint
 say "1. fingerprint"
 FP=$("$PY" "$ROOT/rustfp.py" "$SAMPLE")
-read -r RUSTC TARGET NCRATES <<<"$(echo "$FP" | "$PY" -c '
+read -r RUSTC TARGET NCRATES GUESSED <<<"$(echo "$FP" | "$PY" -c '
 import json,sys
 d=json.load(sys.stdin)
-print(d.get("rustc_version") or "?", d.get("target_triple") or "?", len(d.get("crates") or []))')"
+print(d.get("rustc_version") or "?", d.get("target_triple") or "?", len(d.get("crates") or []), int(bool(d.get("target_guessed"))))')"
 echo "  rustc=$RUSTC  target=$TARGET  crates=$NCRATES"
 # A stripped sample has no commit hash; its version can still come from the version
 # YARA rules or rustfp's bracket. RUSTC_VERSION supplies it, only when rustfp found none,
@@ -68,9 +68,9 @@ if [ "$RUSTC" = "?" ] && [ -n "${RUSTC_VERSION:-}" ]; then
     echo "  !! rustc $RUSTC is ASSUMED (RUSTC_VERSION), not recovered from the sample" >&2
 fi
 [ "$RUSTC" = "?" ] && { echo "no rustc version recovered; cannot proceed (set RUSTC_VERSION if you know it, e.g. from the version YARA rules)" >&2; exit 1; }
-# TARGET_TRIPLE supplies the triple only when rustfp found none, the same way RUSTC_VERSION
-# does for the compiler version, and says so.
-if [ "$TARGET" = "?" ] && [ -n "${TARGET_TRIPLE:-}" ]; then
+# TARGET_TRIPLE supplies the triple when rustfp found none or only guessed one (a PE with no
+# msvc or gnu marker), the same way RUSTC_VERSION does for the compiler version, and says so.
+if [ -n "${TARGET_TRIPLE:-}" ] && { [ "$TARGET" = "?" ] || [ "$GUESSED" = "1" ]; }; then
     TARGET="$TARGET_TRIPLE"
     echo "  !! target $TARGET is ASSUMED (TARGET_TRIPLE), not recovered from the sample" >&2
 fi

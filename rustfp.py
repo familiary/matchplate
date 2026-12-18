@@ -204,6 +204,7 @@ class Fingerprint:
     cargo_era: str | None = None
     target_env: str | None = None         # msvc | gnu | musl | uefi
     target_triple: str | None = None
+    target_guessed: bool = False          # target_env defaulted (PE with no marker), not read
     mangling: list = field(default_factory=list)   # legacy | v0
     crates: list = field(default_factory=list)     # [{name, version}]
     std_vendored: list = field(default_factory=list)   # [{name, version, source}] -- std's own copies
@@ -517,6 +518,7 @@ def extract_target(data: bytes, fp: Fingerprint) -> None:
             fp.evidence.append(f"PE target env scores: {scores}")
         else:
             fp.target_env = "msvc"
+            fp.target_guessed = True
             fp.notes.append("no PE target-env marker found; defaulted to msvc -- VERIFY")
     elif fp.file_format == "ELF":
         scores = {env: sum(1 for m in markers if m in data) for env, markers in ENV_ELF.items()}

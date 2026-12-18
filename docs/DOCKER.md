@@ -142,7 +142,7 @@ Pass them with `-e NAME=value` on `docker compose run` / `docker run`. The full 
 | variable | effect |
 |---|---|
 | `RUSTC_VERSION=<x.y.z>` | the compiler version, when the sample carries none (e.g. from `rules/`) |
-| `TARGET_TRIPLE=<triple>` | the target triple, when the sample carries none |
+| `TARGET_TRIPLE=<triple>` | the target triple, when the sample carries none or only a guessed one (a PE with no msvc or gnu marker) |
 | `PROFILE_OPT` + `PROFILE_LTO` | pin the profile and skip inference |
 | `SKIP_CRATE_DONOR=1` | profile inference from the std donor only: less memory, less certainty |
 | `MATCHPLATE_ALLOW_YANKED=0` | don't let old compilers use yanked era releases of dependencies (on by default) |

@@ -32,8 +32,9 @@ All notable changes to matchplate are recorded here. The format follows
 ### Added
 
 - `TARGET_TRIPLE=<triple>`: the target triple, when rustfp recovers none from the sample
-  (unknown architecture, or a format/environment pair it will not combine). Like
-  `RUSTC_VERSION`, it is used only in that case, and the run says the value is assumed.
+  (unknown architecture, or a format/environment pair it will not combine), or only guesses
+  one (a PE with no msvc or gnu marker, which rustfp reports as msvc). Like `RUSTC_VERSION`,
+  it is used only in those cases, and the run says the value is assumed.
 - CI: unit tests, shellcheck, compose validation, hadolint, YARA rule compilation, a weekly
   image build, and a changelog check on pull requests.
 - `MATCHPLATE_TEST_REQUIRE_TOOLS=1`: the label-export and PDB backend tests fail instead of
