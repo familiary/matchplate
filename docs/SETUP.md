@@ -130,7 +130,7 @@ Samples are only read, never executed. Keep them outside the repo, readable but 
 | 1 fingerprint | `rustfp.py`: rustc, target, crates. Stops if either rustc or target is missing. | stdout |
 | 2 toolchain | rustup install + target | |
 | 3 profile | Builds std "donors" at 12 profiles (opt 2/3/s/z × lto off/thin/fat), then a crate donor, and asks which one matches the sample. | `build/donor_probe/`, `logs/` |
-| 4 build | Builds each fingerprinted crate's tests/examples/benches at that rustc × target × profile. | `build/refs/<rustc>-<target>-opt<O>-lto<L>/` |
+| 4 build | Builds each fingerprinted crate's tests/examples/benches at that rustc × target × profile. | `build/refs/<rustc>-<target>-opt<O>-lto<L>[-feat]/` (`-feat` when a feature-gated crate is built with its features) |
 | 5 merge | Dedups references and ingests them into MCRIT. | `out/<id>_attribution.json` |
 | 6 match | Matches the sample. | `out/<id>_match.json` |
 | 7 rerank | Picks names among tied candidates and flags `low_confidence` labels. | `out/<id>_rerank.json`, `_candidates.json` |
@@ -157,7 +157,7 @@ Samples are only read, never executed. Keep them outside the repo, readable but 
 | `TARGET_TRIPLE=<triple>` | the target triple, when step 1 finds none; the run marks it as assumed |
 | `MATCHPLATE_ALLOW_YANKED=0` | don't let old toolchains use yanked era releases of dependencies (on by default since it passed its evaluation) |
 | `MATCHPLATE_PROBE_FUNCLETS=keep` | keep EH cleanup funclets in the profile probes (step 3). They are dropped by default since that passed its evaluation: same or better profiles, a quarter of the MCRIT matching work |
-| `MATCHPLATE_FEATURES_DEFAULT=1` | build known feature-gated crates (tokio, hyper, …) with their features (opt-in) |
+| `MATCHPLATE_FEATURES_DEFAULT=0` | build known feature-gated crates (tokio, hyper, …) at default features only. They get their features by default since that passed its evaluation: coverage +1.6 points on average, precision unchanged |
 | `MATCHPLATE_MCRIT_STALL` / `MATCHPLATE_MCRIT_TIMEOUT` | seconds before a stalled / unfinished MCRIT job stops the run (defaults 7200 / none) |
 
 ### Opening the labels in Ghidra or IDA
