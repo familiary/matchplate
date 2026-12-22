@@ -8,6 +8,17 @@ All notable changes to matchplate are recorded here. The format follows
 
 ### Changed
 
+- Known feature-gated crates (tokio, hyper, hyper-util, mio, reqwest, time, tower, tokio-util;
+  `data/crate_features_default.tsv`) are now built with their features by default. At default
+  features they compile almost none of their own code. A crate that fails with its features is
+  rebuilt at default features. This was opt-in as `MATCHPLATE_FEATURES_DEFAULT=1`; it passed its
+  pre-registered evaluation (coverage of matchable functions +1.63 points mean over 4 samples,
+  +0.22 to +3.63, none dropped; precision on the xh guard 99.80% in both arms) and is now the
+  default. `MATCHPLATE_FEATURES_DEFAULT=0` turns it off. Such runs build into a new reference
+  directory with a `-feat` suffix, so an existing `build/refs/` cache is rebuilt once for samples
+  that carry one of these crates. Step 4 now also prints the crate count after that fallback
+  rebuild; the count before it could overstate failures.
+
 - `docker/compose.standalone.yml` now builds MCRIT server 1.16.0 and MCRITweb 1.6.0 by
   default (was 1.5.3 / 1.4.7). Servers from 1.7.0 on cap the MinHash candidate pairs per
   batch: on a large MSVC sample a 1.5.3 worker was OOM-killed in profile inference, where 1.16.0

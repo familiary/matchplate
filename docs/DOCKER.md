@@ -147,7 +147,7 @@ Pass them with `-e NAME=value` on `docker compose run` / `docker run`. The full 
 | `SKIP_CRATE_DONOR=1` | profile inference from the std donor only: less memory, less certainty |
 | `MATCHPLATE_ALLOW_YANKED=0` | don't let old compilers use yanked era releases of dependencies (on by default) |
 | `MATCHPLATE_PROBE_FUNCLETS=keep` | keep EH cleanup funclets in profile inference (dropped by default: less MCRIT memory and time) |
-| `MATCHPLATE_FEATURES_DEFAULT=1` | build tokio, hyper and similar crates with their features |
+| `MATCHPLATE_FEATURES_DEFAULT=0` | build tokio, hyper and similar crates at default features only (they get their features by default) |
 | `MATCHPLATE_MCRIT_STALL` | seconds a started MCRIT job may show no progress (default 7200) |
 
 ## When a run stops with exit code 8

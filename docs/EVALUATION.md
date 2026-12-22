@@ -109,7 +109,7 @@ The rebuilt references are **not** byte-identical across hosts: ripgrep's `.text
 |---|---|---|
 | allow yanked era releases on old toolchains (`MATCHPLATE_ALLOW_YANKED`) | crates built 120 → 124 of 174 across six samples (rustc 1.39–1.79), 0 regressions | passed; now the default (`=0` turns it off) |
 | drop EH cleanup funclets from the profile probes (`MATCHPLATE_PROBE_FUNCLETS`) | right profile on 22 of 22 targets vs 21 keeping them, 0 regressions; MCRIT matching time ×0.25, worker memory ×0.48 | passed; now the default (`=keep` turns it off) |
-| build feature-gated crates with their features (`MATCHPLATE_FEATURES_DEFAULT`) | 2 of 5 targets measured; precision guard unchanged | paused |
+| build feature-gated crates with their features (`MATCHPLATE_FEATURES_DEFAULT`) | coverage +1.63 points mean over 4 samples (+0.22 to +3.63, none dropped); xh precision guard 99.80% → 99.80% | passed; now the default (`=0` turns it off) |
 | pin all dependencies to the sample's versions by default | recall 9,253 → 9,240 | failed; stays opt-in |
 
 ## Not measured

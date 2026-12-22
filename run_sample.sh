@@ -303,17 +303,17 @@ esac
 
 # ---------------------------------------------------------------- 4. build
 say "4. build reference binaries"
-# MATCHPLATE_FEATURES_DEFAULT=1 builds the crates in data/crate_features_default.tsv
-# with their features. Their default builds hold none of their own code (tokio
-# `default = []`: 0 own functions on win.cloudhaze), so the reference carries the
-# harness and std only. A crate that fails with its features is rebuilt at default
-# features below, so this can never build fewer crates than without it. Opt-in until
-# its evaluation says otherwise. The reference directory gets a -feat
-# suffix: build_crates.sh keys its cache on name-version only, so a cached default
-# build would otherwise be reused silently.
+# The crates in data/crate_features_default.tsv are built with their features. Their
+# default builds hold none of their own code (tokio `default = []`: 0 own functions on
+# win.cloudhaze), so the reference carries the harness and std only. A crate that fails
+# with its features is rebuilt at default features below, so this can never build fewer
+# crates than without it. On by default since it passed its pre-registered evaluation
+# (coverage +1.63 points mean over 4 samples, precision guard unchanged);
+# MATCHPLATE_FEATURES_DEFAULT=0 turns it off. When a listed crate is present, the
+# reference directory gets a -feat suffix: build_crates.sh keys its cache on
+# name-version only, so a cached default build would otherwise be reused silently.
 FEATSFX=""
-if [ "${MATCHPLATE_FEATURES_DEFAULT:-0}" = "1" ]; then
-    FEATSFX="-feat"
+if [ "${MATCHPLATE_FEATURES_DEFAULT:-1}" != "0" ]; then
     FEATSET=$("$PY" - "$ROOT/data/crate_features_default.tsv" "$CRATES" <<'PYFD'
 import sys
 table = dict(l.rstrip("\n").split("\t")[:2] for l in open(sys.argv[1])
@@ -329,6 +329,8 @@ print(" ".join(hit))
 PYFD
 )
     echo "  with features: ${FEATSET:-none of the listed crates}"
+    # No listed crate: the build is the same as without features, and so is its cache.
+    [ -n "$FEATSET" ] && FEATSFX="-feat"
 fi
 # MATCHPLATE_REFDIR: build the references somewhere other than the shared cache
 # (an experiment arm that must not reuse, or leave behind, cached builds).
@@ -345,6 +347,9 @@ if [ -n "$FEATSFX" ]; then
         while read -r n v; do rm -rf "$REFDIR/out/$n-$v"; done < "$FBACK"
         PROFILE_OPT="$OPT" PROFILE_LTO="$LTO" CARGO_BUILD_JOBS="$CARGO_BUILD_JOBS" MATCHPLATE_LOG_APPEND=1 \
             "$ROOT/builder/build_crates.sh" "$FBACK" "$RUSTC" "$TARGET" "$REFDIR" | grep -E "^  (OK|SALVAGE|BUILD-FAIL|EMPTY)" || true
+        # The "built N crates, M failed" line above predates this rebuild; recount.
+        echo "  after the fallback: $(awk '{print $1"-"$2}' "$CRATES" | while read -r k; do
+            [ -n "$(ls -A "$REFDIR/out/$k" 2>/dev/null)" ] && echo; done | wc -l) of $(grep -c . "$CRATES") crates have reference binaries"
     fi
     rm -f "$FBACK"
 fi
