@@ -81,7 +81,8 @@ case "$TARGET" in
     # boundary, the shim is used for every msvc build: it rewrites -lNAME and
     # forwards everything else untouched, so it is a no-op on modern flag styles.
     export CARGO_TARGET_${TGT_ENV}_LINKER="$ROOT/builder/lld_link_shim.sh"
-    # MATCHPLATE_EXTRA_LINK_ARGS: same opt-in as build_crates.sh.
+    # bcrypt.lib always, MATCHPLATE_EXTRA_LINK_ARGS on top: same as build_crates.sh.
+    EXTRA="$EXTRA -C link-arg=bcrypt.lib"
     for a in ${MATCHPLATE_EXTRA_LINK_ARGS:-}; do EXTRA="$EXTRA -C link-arg=$a"; done
     export CARGO_TARGET_${TGT_ENV}_RUSTFLAGS="-C debuginfo=2 -L native=$LIBDIR -C link-arg=$LIBDIR/msvc_compat.obj -C link-arg=kernel32.lib$EXTRA $LINTCAP"
 
