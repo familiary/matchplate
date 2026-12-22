@@ -53,6 +53,12 @@ All notable changes to matchplate are recorded here. The format follows
 
 ### Fixed
 
+- msvc builds always link `bcrypt.lib`. Since schannel 0.1.31 (2026-12-08) nothing else put it
+  on the link line, so crates using rustls with aws-lc (hyper-rustls, rustls, rustls-webpki) failed
+  with `undefined symbol: BCryptGenRandom`. On xh this took rustls out of the references and
+  coverage fell from 70.6% to 58.1%. The import lib changes no code: 17 binaries built with and
+  without it had identical `.text` and imports. `MATCHPLATE_EXTRA_LINK_ARGS` still adds further
+  libraries.
 - The main match (step 6) reused the profile probes' copy of the sample, which since the
   funclet change above is ingested without its EH funclets. Runs that inferred their profile
   therefore matched about half of an MSVC sample's functions and lost funclet inheritance;

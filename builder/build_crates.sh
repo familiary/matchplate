@@ -77,10 +77,19 @@ case "$TARGET" in
     # boundary, the shim is used for every msvc build: it rewrites -lNAME and
     # forwards everything else untouched, so it is a no-op on modern flag styles.
     export CARGO_TARGET_${TGT_ENV}_LINKER="$ROOT/builder/lld_link_shim.sh"
-    # MATCHPLATE_EXTRA_LINK_ARGS (opt-in, space-separated): extra import libs for
-    # mingw-compiled C that references Win32 without a /defaultlib directive --
-    # aws-lc-sys needs bcrypt.lib for BCryptGenRandom (rustls's own tests,
-    # 2026-09-25, xh). Opt-in so existing reference sets keep identical flags.
+    # bcrypt.lib, always. The C here is compiled for mingw (below), which ignores
+    # `#pragma comment(lib, "bcrypt.lib")`, and aws-lc-sys adds bcrypt itself only for
+    # mingw targets. Under mingw's headers (_WIN32_WINNT 0x502) aws-lc takes its Win7
+    # path and calls BCryptGenRandom, so every msvc link of rustls/aws-lc code depended
+    # on some other crate putting bcrypt on the link line. Until 2026-12-08 schannel did
+    # (via windows-sys 0.61); schannel 0.1.31 dropped that, and hyper-rustls, rustls and
+    # rustls-webpki stopped linking: xh lost rustls from its references (coverage 70.6%
+    # -> 58.1%). An import lib only resolves symbols that are otherwise undefined: with
+    # and without it, 17 binaries (memchr, bytes, hyper-rustls) had identical .text and
+    # imports.
+    EXTRA="$EXTRA -C link-arg=bcrypt.lib"
+    # MATCHPLATE_EXTRA_LINK_ARGS (space-separated): further import libs for
+    # mingw-compiled C that references Win32 without a /defaultlib directive.
     for a in ${MATCHPLATE_EXTRA_LINK_ARGS:-}; do EXTRA="$EXTRA -C link-arg=$a"; done
     export CARGO_TARGET_${TGT_ENV}_RUSTFLAGS="-C debuginfo=2 -L native=$LIBDIR -C link-arg=$LIBDIR/msvc_compat.obj -C link-arg=kernel32.lib$EXTRA $LINTCAP"
 
